@@ -1,6 +1,6 @@
-import Point from './point.js';
 import { Vector2 } from './types.js';
-import PhysicsObject from './object.js';
+import { Point } from './component.js';
+import { PhysicsObject } from './object.js';
 
 class Container {
     private width: number;
@@ -12,9 +12,9 @@ class Container {
         this.height = height;
     }
 
-    public applyForce(force: Vector2, points: Point[] | null) {
+    public applyForce(force: Vector2, point?: Point) {
         for (const obj of this.objects) {
-            obj.applyForce(force, points ?? []);
+            obj.applyForce(force, point);
         }
     }
 

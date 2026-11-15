@@ -15,7 +15,7 @@ class Hud {
             return;
         }
 
-        const point = points[0];
+        const point = points[4];
         this.context.textAlign = "left";
         this.context.textBaseline = "top";
         this.context.fillStyle = "white";
@@ -23,7 +23,7 @@ class Hud {
         this.context.fillText(`Coordinates: (${point.x}, ${point.y})\n`, 10, 30);
         this.context.fillText(`Velocity: (${point.velocity.x}, ${point.velocity.y})\n`, 10, 50);
         this.context.fillText(`Acceleration: (${point.acceleration.x}, ${point.acceleration.y})\n`, 10, 70);
-        this.context.fillText(`Force: (${point.force.x}, ${point.force.y})\n`, 10, 90);
+        this.context.fillText(`Force: (${point.externalForce.x}, ${point.externalForce.y})\n`, 10, 90);
     }
 }
 
