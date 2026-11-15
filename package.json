@@ -1,0 +1,16 @@
+{
+  "name": "physics-sandbox",
+  "version": "1.0.0",
+  "scripts": {
+    "build": "tsc",
+    "watch": "tsc --watch",
+    "typecheck": "tsc --noEmit",
+    "start": "http-server ."
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2"
+  },
+  "dependencies": {
+    "http-server": "^14.1.1"
+  }
+}
