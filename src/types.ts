@@ -25,6 +25,12 @@ class Vector2 {
     public length(): number {
         return Math.sqrt(this.x * this.x + this.y * this.y);
     }
+
+    public normalize(): Vector2 {
+        const len = this.length();
+        if (len === 0) return new Vector2(0, 0);
+        return this.divide(len);
+    }
 }
 
 export { Vector2 };
