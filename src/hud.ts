@@ -10,7 +10,7 @@ class Hud {
     }
 
     public draw() {
-        const points = this.container.points;
+        const points = this.container.objects.flatMap(obj => obj.points);
         if (points.length === 0) {
             return;
         }

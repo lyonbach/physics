@@ -17,13 +17,15 @@ class Point {
         this.force = new Vector2(0, 0);
     }
 
+    public position(): Vector2 {
+        return new Vector2(this.x, this.y);
+    }
+
     public applyForce(force: Vector2) {
         this.force = force;
     }
 
     public update(deltaTime: number) {
-        console.log(`Acceleration: (${this.acceleration.x}, ${this.acceleration.y})`);
-        console.log(`Force: (${this.force.x}, ${this.force.y})`);
         this.acceleration = this.force.divide(this.mass);
         this.velocity = this.velocity.add(this.acceleration.multiply(deltaTime));
         this.x += this.velocity.x * deltaTime;
@@ -31,11 +33,12 @@ class Point {
     }
 
     public draw(context: CanvasRenderingContext2D) {
+        context.fillStyle = "yellow"; // Set the point color
         context.beginPath();
-        context.fillStyle = 'yellow';
-        context.arc(this.x, this.y, 10, 0, Math.PI * 2);
+        context.arc(this.x, this.y, 5, 0, Math.PI * 2);
         context.fill();
     }
+
 }
 
 export default Point;

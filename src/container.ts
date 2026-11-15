@@ -1,25 +1,26 @@
 import Point from './point.js';
 import { Vector2 } from './types.js';
+import PhysicsObject from './object.js';
 
 class Container {
     private width: number;
     private height: number;
-    public points: Point[] = [];
+    public objects: PhysicsObject[] = [];
 
     constructor(width: number, height: number) {
         this.width = width;
         this.height = height;
     }
 
-    public applyForce(force: Vector2) {
-        for (const point of this.points) {
-            point.applyForce(force);
+    public applyForce(force: Vector2, points: Point[] | null) {
+        for (const obj of this.objects) {
+            obj.applyForce(force, points ?? []);
         }
     }
 
     public update(deltaTime: number) {
-        for (const point of this.points) {
-            point.update(deltaTime);
+        for (const obj of this.objects) {
+            obj.update(deltaTime);
         }
     }
 
@@ -27,8 +28,8 @@ class Container {
         context.fillStyle = 'black';
         context.fillRect(0, 0, this.width, this.height);
 
-        for (const point of this.points) {
-            point.draw(context);
+        for (const obj of this.objects) {
+            obj.draw(context);
         }
     }
 }

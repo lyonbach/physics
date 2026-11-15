@@ -2,6 +2,8 @@ import Container from './container.js';
 import Point from './point.js';
 import Hud from './hud.js';
 import { Vector2 } from './types.js';
+import PhysicsObject from './object.js';
+import Edge from './edge.js';
 
 
 class App {
@@ -17,16 +19,43 @@ class App {
         this.context = context;
         this.resizeCanvas();
         this.previousTime = null;
+
         this.container = new Container(
             this.screenWidth,
             this.screenHeight
         );
+
+        // Temporary points and object for testing purposes
         const p1 = new Point(
-            this.screenWidth / 2,
-            this.screenHeight / 2,
+            this.screenWidth / 2 - 100,
+            this.screenHeight / 2 - 100,
+            1);
+        
+        const p2 = new Point(
+            this.screenWidth / 2 + 100,
+            this.screenHeight / 2 - 100,
             1);
 
-        this.container.points = [p1];
+        const p3 = new Point(
+            this.screenWidth / 2 + 100,
+            this.screenHeight / 2 + 100,
+            1);
+
+        const p4 = new Point(
+            this.screenWidth / 2 - 100,
+            this.screenHeight / 2 + 100,
+            1);
+
+        const e1 = new Edge(p1, p2);
+        const e2 = new Edge(p2, p3);
+        const e3 = new Edge(p3, p4);
+        const e4 = new Edge(p4, p1);
+        const e5 = new Edge(p1, p3);
+        const e6 = new Edge(p2, p4);
+        const obj1 = new PhysicsObject([p1, p2, p3, p4], [e1, e2, e3, e4, e5, e6]);
+
+        this.container.objects.push(obj1);
+        // 
 
         this.hud = new Hud(this.context, this.container);
 
@@ -67,12 +96,11 @@ class App {
         this.previousTime = timestamp;
         requestAnimationFrame(this.run.bind(this));
     }
+
     private handleKeyDown(event: KeyboardEvent): void {
-        console.debug(`Key down: ${event.key}`);
     }
 
     private handleKeyUp(event: KeyboardEvent): void {
-        console.debug(`Key up: ${event.key}`);
     }
 
     private handleMouseDown(event: MouseEvent): void {
@@ -84,15 +112,11 @@ class App {
 
         const forceVec = new Vector2(mouseX - centerX, mouseY - centerY);
         const forceMagnitude = forceVec.length();
-
-        console.debug(`Force vector: (${forceVec.x}, ${forceVec.y}), Magnitude: ${forceMagnitude}`);
-
-        // const forceCoords = new Vector2(event.clientX - centerX, event.clientY - centerY);
-        this.container.applyForce(forceVec);
+        this.container.applyForce(forceVec, [this.container.objects[0].points[0]]);
     }
 
     private handleMouseUp(event: MouseEvent): void {
-        this.container.applyForce(new Vector2(0, 0));
+        this.container.applyForce(new Vector2(0, 0), null);
     }
 }
 
