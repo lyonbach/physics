@@ -1,15 +1,16 @@
-import Edge from "./edge";
-import Point from "./point";
-import { Vector2 } from "./types";
+import { Vector2 } from "./types.js";
+import { Point, Edge } from "./component.js";
 
 
 class PhysicsObject {
     public points: Point[];
     public edges: Edge[];
+    public mass: number;
 
     constructor(points: Point[], edges: Edge[]) {
         this.points = points;
         this.edges = edges;
+        this.mass = points.reduce((sum, point) => sum + point.mass, 0);
     }
 
     public addPoint(point: Point) {
@@ -23,21 +24,21 @@ class PhysicsObject {
         }
     }
 
-    public applyForce(force: Vector2, points: Point[]) {
-        if (points.length === 0) {
-            points = this.points;
-        }
-
-        for (const point of points) {
+    public applyForce(force: Vector2, point?: Point) {
+        if (point) {
             point.applyForce(force);
+        } else {
+            for (const point of this.points) {
+                point.applyForce(force);
+            }
         }
     }
 
     public update(deltaTime: number) {
         for (const edge of this.edges) {
-            const force = edge.calculateForce();
+            const force = edge.calculateForce(deltaTime);
             const direction = edge.b.position().subtract(edge.a.position()).normalize();
-            const forceVector = direction.multiply(force);
+            let forceVector = direction.multiply(force);
             edge.a.force = edge.a.force.add(forceVector);
             edge.b.force = edge.b.force.add(forceVector.multiply(-1));
         }
@@ -64,7 +65,7 @@ class PhysicsObject {
                     const p1 = this.points[i].position();
                     const p2 = this.points[j].position();
                     const p3 = this.points[k].position();
-                    context.fillStyle = "red";
+                    context.fillStyle = "rgba(255, 0, 0, 0.1)";
                     context.beginPath();
                     context.moveTo(p1.x, p1.y);
                     context.lineTo(p2.x, p2.y);
@@ -79,4 +80,38 @@ class PhysicsObject {
 
 }
 
-export default PhysicsObject;
+class SimpleSquare extends PhysicsObject {
+    public position: Vector2;
+    public pointMass: number;
+    public k: number;
+    public c: number;
+    public size: number;
+
+    constructor(position: Vector2, pointMass: number, k: number, c: number, size: number) {
+        const p0 = new Point( position.x, position.y, pointMass, "c");
+        const p1 = new Point( position.x + -0.5 * size, position.y + -0.5 * size, pointMass, "1");
+        const p2 = new Point( position.x + -0.5 * size, position.y +  0.5 * size, pointMass, "2");
+        const p3 = new Point( position.x +  0.5 * size, position.y +  0.5 * size, pointMass, "3");
+        const p4 = new Point( position.x +  0.5 * size, position.y + -0.5 * size, pointMass, "4");
+        
+        const e1 = new Edge(p0, p1, k, c, "e1");
+        const e2 = new Edge(p0, p2, k, c, "e2");
+        const e3 = new Edge(p0, p3, k, c, "e3");
+        const e4 = new Edge(p0, p4, k, c, "e4");
+        const e5 = new Edge(p1, p2, k, c, "e5");
+        const e6 = new Edge(p2, p3, k, c, "e6");
+        const e7 = new Edge(p3, p4, k, c, "e7");
+        const e8 = new Edge(p4, p1, k, c, "e8");
+
+
+        super([p0, p1, p2, p3, p4], [e1, e2, e3, e4, e5, e6, e7, e8]);
+        this.k = 1;
+        this.c = 1;
+        this.pointMass = pointMass;
+        this.size = size;
+        this.position = position;
+    }
+}
+
+
+export {PhysicsObject, SimpleSquare};
