@@ -103,10 +103,9 @@ class SimpleSquare extends PhysicsObject {
         const e7 = new Edge(p3, p4, k, c, "e7");
         const e8 = new Edge(p4, p1, k, c, "e8");
 
-
         super([p0, p1, p2, p3, p4], [e1, e2, e3, e4, e5, e6, e7, e8]);
-        this.k = 1;
-        this.c = 1;
+        this.k = k;
+        this.c = c;
         this.pointMass = pointMass;
         this.size = size;
         this.position = position;
