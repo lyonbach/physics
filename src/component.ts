@@ -42,7 +42,13 @@ class Point {
     }
 
     public draw(context: CanvasRenderingContext2D) {
-        context.fillStyle = "yellow"; // Set the point color to yellow
+        let color: string = "red";
+        if (this.name == "1") {
+            color = "red";
+        } else {
+            color = "yellow";
+        }
+        context.fillStyle = color; // Set the point color based on the name
         context.beginPath();
         context.arc(this.x, this.y, 5, 0, Math.PI * 2);
         context.fill();

@@ -3,13 +3,26 @@ import { Point } from './component.js';
 import { PhysicsObject } from './object.js';
 
 class Container {
-    private width: number;
-    private height: number;
+    public width: number;
+    public height: number;
+    public position: Vector2;
     public objects: PhysicsObject[] = [];
 
-    constructor(width: number, height: number) {
+    public leftExtreme: number;
+    public rightExtreme: number;
+    public topExtreme: number;
+    public bottomExtreme: number;
+
+    constructor(position: Vector2, width: number, height: number) {
+        this.position = position;
         this.width = width;
         this.height = height;
+
+        this.leftExtreme = this.position.x;
+        this.rightExtreme = this.position.x + this.width;
+        this.topExtreme = this.position.y;
+        this.bottomExtreme = this.position.y + this.height;
+
     }
 
     public applyForce(force: Vector2, point?: Point) {
@@ -35,4 +48,4 @@ class Container {
 }
 
 
-export default Container;
+export { Container };

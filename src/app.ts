@@ -1,10 +1,9 @@
-import Container from './container.js';
+import { Container } from './container.js';
 import Hud from './hud.js';
 import { Vector2 } from './types.js';
-import { PhysicsObject, SimpleSquare } from './object.js';
+import { Square, Triangle } from './object.js';
 import { EarthEnvironment, Environment, MoonEnvironment } from './environment.js';
-import { Point } from './component.js';
-
+import { CollisionChecker } from './collision.js';
 
 class App {
     private previousTime: number | null;
@@ -14,6 +13,7 @@ class App {
     private hud: Hud;
     private screenWidth!: number;
     private screenHeight!: number;
+    private collisionChecker: CollisionChecker;
 
     private isMouseDown: boolean = false;
     private mousePosition: Vector2 | null = null;
@@ -26,10 +26,14 @@ class App {
         this.resizeCanvas();
         this.previousTime = null;
 
-        this.container = new Container( this.screenWidth, this.screenHeight);
+        this.container = new Container(new Vector2(0, 0), this.screenWidth, this.screenHeight);
+        this.collisionChecker = new CollisionChecker(this.container);
+
         const position = new Vector2(this.screenWidth / 2, this.screenHeight / 2);
-        var square = new SimpleSquare(position, 1, 2000, 10, 100);
-        this.container.objects.push(square);
+        // var triangle = new Triangle(position, 1, 10000, 10, 500);
+        var object = new Square(position, 1, 500, 8, 100);
+        this.container.objects.push(object);
+
         this.environment = new EarthEnvironment();
         this.hud = new Hud(this.context, this.container);
 
@@ -37,6 +41,7 @@ class App {
         window.addEventListener("mousemove", this.handleMouseMove.bind(this));
         window.addEventListener("mousedown", this.handleMouseDown.bind(this));
         window.addEventListener("mouseup", this.handleMouseUp.bind(this));
+        window.addEventListener("keyup", this.handleKeyUp.bind(this));
     }
 
     private resizeCanvas(): void {
@@ -62,7 +67,7 @@ class App {
         if (this.previousTime === null) {
             this.previousTime = timestamp;
         }
-        
+
         const deltaTime = Math.min((timestamp - this.previousTime) / 1000, 0.05);
         // Accumulate physics time
         this.physicsAccumulator += deltaTime;
@@ -70,8 +75,32 @@ class App {
 
             for (const obj of this.container.objects) {
                 this.environment.influence(obj);
+                const result = this.collisionChecker.checkCollisionWithContainer(this.container, obj);
+                if (result.any()) {
+                    result.debug();
+                    const dampFactor = 0.8;
+                    for (const point of result.left) {
+                        point.x = Math.max(point.x, this.container.leftExtreme);
+                        point.velocity.x = point.velocity.multiply(-dampFactor).x;
+                    }
+                    for (const point of result.right) {
+                        point.x = Math.min(point.x, this.container.rightExtreme);
+                        point.velocity.x = point.velocity.multiply(-dampFactor).x;
+                    }
+                    for (const point of result.top) {
+                        point.y = Math.max(point.y, this.container.topExtreme);
+                        point.velocity.y = point.velocity.multiply(-dampFactor).y;
+                    }
+                    for (const point of result.bottom) {
+                        point.y = Math.min(point.y, this.container.bottomExtreme);
+                        if (Math.abs(point.velocity.y) < 0.01) {
+                            point.velocity.y = new Vector2(0, 0).y;
+                        } else {
+                            point.velocity.y = point.velocity.multiply(-dampFactor).y;
+                        }
+                    }
+                }
             }
-
             this.container.update(this.physicsDt);
             this.physicsAccumulator -= this.physicsDt;
         }
@@ -94,6 +123,37 @@ class App {
 
     private handleMouseUp(event: MouseEvent): void {
         this.isMouseDown = false;
+    }
+
+    private handleKeyUp(event: KeyboardEvent): void {
+        let forceApplied = new Vector2(0, 0);
+        const multiplier = 3000;
+        const firstObject = this.container.objects[0];
+        if (event.key === "a" || event.key === "A") {
+            forceApplied = new Vector2(-multiplier, 0);
+            if (this.container.objects.length > 0) {
+            }
+        } else if (event.key === "d" || event.key === "D") {
+            forceApplied = new Vector2(multiplier, 0);
+            if (this.container.objects.length > 0) {
+            }
+        } else if (event.key === "w" || event.key === "W") {
+            forceApplied = new Vector2(0, -multiplier);
+            if (this.container.objects.length > 0) {
+            }
+        } else if (event.key === "s" || event.key === "S") {
+            forceApplied = new Vector2(0, multiplier);
+            if (this.container.objects.length > 0) {
+            }
+        } else if (event.key === "x" || event.key === "X") {
+            forceApplied = new Vector2(0, 0);
+            const currentForce = firstObject.points[1].force;
+            firstObject.points[1].applyForce(currentForce.multiply(-1));
+        }
+        
+        if ((forceApplied.x !== 0 || forceApplied.y !== 0) && this.container.objects.length > 0) {
+            firstObject.points[1].applyForce(forceApplied);
+        }
     }
 
 }

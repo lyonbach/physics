@@ -1,4 +1,5 @@
-import Container from "./container";
+import { Container } from "./container.js";
+import { SimpleObject } from "./object.js";
 
 class Hud {
     private context: CanvasRenderingContext2D;
@@ -9,21 +10,30 @@ class Hud {
         this.container = container;
     }
 
-    public draw() {
-        const points = this.container.objects.flatMap(obj => obj.points);
-        if (points.length === 0) {
-            return;
+    public getViewValue(value: number): string {
+        let viewValue: string;
+        if (Math.abs(value) < 0.01) {
+            viewValue = "0.00";
+        } else {
+            viewValue = value.toFixed(2);
         }
+        return viewValue;
+    }
 
-        const point = points[4];
-        this.context.textAlign = "left";
-        this.context.textBaseline = "top";
-        this.context.fillStyle = "white";
-        this.context.fillText(`Point:\n`, 10, 10);
-        this.context.fillText(`Coordinates: (${point.x}, ${point.y})\n`, 10, 30);
-        this.context.fillText(`Velocity: (${point.velocity.x}, ${point.velocity.y})\n`, 10, 50);
-        this.context.fillText(`Acceleration: (${point.acceleration.x}, ${point.acceleration.y})\n`, 10, 70);
-        this.context.fillText(`Force: (${point.externalForce.x}, ${point.externalForce.y})\n`, 10, 90);
+    public draw() {
+        const object: SimpleObject = this.container.objects[0] as SimpleObject;
+        if (object) {
+            const point = object.getCenterPoint();
+            this.context.textAlign = "left";
+            this.context.textBaseline = "top";
+            this.context.fillStyle = "white";
+            this.context.fillText(`Center Point:\n`, 10, 10);
+            const viewCoordinates = `(${this.getViewValue(point.x)}, ${this.getViewValue(point.y)})`;
+            this.context.fillText(`Coordinates: ${viewCoordinates} px\n`, 10, 30);
+            this.context.fillText(`Velocity: (${this.getViewValue(point.velocity.x)}, ${this.getViewValue(point.velocity.y)}) px/sec\n`, 10, 50);
+            this.context.fillText(`Acceleration: (${this.getViewValue(point.acceleration.x)}, ${this.getViewValue(point.acceleration.y)}) px/sec²\n`, 10, 70);
+            this.context.fillText(`ExternalForce: (${this.getViewValue(point.externalForce.x)}, ${this.getViewValue(point.externalForce.y)}) N\n`, 10, 90);
+        }
     }
 }
 
