@@ -29,7 +29,7 @@ class MoonEnvironment extends Environment {
 
 class EarthEnvironment extends Environment {
     constructor() {
-        super(new Vector2(0.0, 500), 0.0001);
+        super(new Vector2(0.0, 500), 0.001);
     }
 }
 

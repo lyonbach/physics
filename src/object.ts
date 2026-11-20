@@ -80,20 +80,37 @@ class PhysicsObject {
 
 }
 
-class SimpleSquare extends PhysicsObject {
+class SimpleObject extends PhysicsObject {
     public position: Vector2;
     public pointMass: number;
     public k: number;
     public c: number;
     public size: number;
 
+    public center: Point;
+    public getCenterPoint(): Point {
+        return this.center;
+    }
+
+    constructor(position: Vector2, pointMass: number, k: number, c: number, size: number, points: Point[], edges: Edge[]) {
+        super(points, edges);
+        this.position = position;
+        this.pointMass = pointMass;
+        this.k = k;
+        this.c = c;
+        this.size = size;
+        this.center = new Point(position.x, position.y, pointMass, "c");
+    }
+}
+
+class Square extends SimpleObject {
     constructor(position: Vector2, pointMass: number, k: number, c: number, size: number) {
         const p0 = new Point( position.x, position.y, pointMass, "c");
         const p1 = new Point( position.x + -0.5 * size, position.y + -0.5 * size, pointMass, "1");
         const p2 = new Point( position.x + -0.5 * size, position.y +  0.5 * size, pointMass, "2");
         const p3 = new Point( position.x +  0.5 * size, position.y +  0.5 * size, pointMass, "3");
         const p4 = new Point( position.x +  0.5 * size, position.y + -0.5 * size, pointMass, "4");
-        
+
         const e1 = new Edge(p0, p1, k, c, "e1");
         const e2 = new Edge(p0, p2, k, c, "e2");
         const e3 = new Edge(p0, p3, k, c, "e3");
@@ -103,7 +120,32 @@ class SimpleSquare extends PhysicsObject {
         const e7 = new Edge(p3, p4, k, c, "e7");
         const e8 = new Edge(p4, p1, k, c, "e8");
 
-        super([p0, p1, p2, p3, p4], [e1, e2, e3, e4, e5, e6, e7, e8]);
+        super(position, pointMass, k, c, size, [p0, p1, p2, p3, p4], [e1, e2, e3, e4, e5, e6, e7, e8]);
+        this.center = p0;
+        this.k = k;
+        this.c = c;
+        this.pointMass = pointMass;
+        this.size = size;
+        this.position = position;
+    }
+}
+
+class Triangle extends SimpleObject {
+    constructor(position: Vector2, pointMass: number, k: number, c: number, size: number) {
+        const p0 = new Point( position.x, position.y, pointMass, "c");
+        const p1 = new Point( position.x + -0.5 * size, position.y + 0.3 * size, pointMass, "1");
+        const p2 = new Point( position.x +  0.5 * size, position.y + 0.3 * size, pointMass, "2");
+        const p3 = new Point( position.x +  0.0 * size, position.y - 0.6 * size, pointMass, "3");
+
+        const e1 = new Edge(p0, p1, k, c, "e1");
+        const e2 = new Edge(p0, p2, k, c, "e2");
+        const e3 = new Edge(p0, p3, k, c, "e3");
+        const e4 = new Edge(p1, p2, k, c, "e4");
+        const e5 = new Edge(p2, p3, k, c, "e5");
+        const e6 = new Edge(p3, p1, k, c, "e6");
+
+        super(position, pointMass, k, c, size, [p0, p1, p2, p3], [e1, e2, e3, e4, e5, e6]);
+        this.center = p0;
         this.k = k;
         this.c = c;
         this.pointMass = pointMass;
@@ -113,4 +155,4 @@ class SimpleSquare extends PhysicsObject {
 }
 
 
-export {PhysicsObject, SimpleSquare};
+export {PhysicsObject, SimpleObject, Square, Triangle};
