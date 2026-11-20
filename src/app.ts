@@ -30,8 +30,8 @@ class App {
         this.collisionChecker = new CollisionChecker(this.container);
 
         const position = new Vector2(this.screenWidth / 2, this.screenHeight / 2);
-        // var triangle = new Triangle(position, 1, 10000, 10, 500);
-        var object = new Square(position, 1, 500, 8, 100);
+        var object = new Triangle(position, 1, 10000, 10, 100);
+        // var object = new Square(position, 1, 500, 8, 100);
         this.container.objects.push(object);
 
         this.environment = new EarthEnvironment();
@@ -73,6 +73,7 @@ class App {
         this.physicsAccumulator += deltaTime;
         while (this.physicsAccumulator >= this.physicsDt) {
 
+            this.container.update(this.physicsDt);
             for (const obj of this.container.objects) {
                 this.environment.influence(obj);
                 const result = this.collisionChecker.checkCollisionWithContainer(this.container, obj);
@@ -101,7 +102,6 @@ class App {
                     }
                 }
             }
-            this.container.update(this.physicsDt);
             this.physicsAccumulator -= this.physicsDt;
         }
 
