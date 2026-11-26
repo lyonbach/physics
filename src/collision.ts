@@ -1,6 +1,7 @@
 import { PhysicsObject } from './object.js'
 import { Container } from './container.js'
 import { Point } from './component.js'
+import { Vector2 } from './types.js'
 
 class CollisionResult {
     left: Array<Point>;
@@ -70,4 +71,41 @@ class CollisionChecker {
 }
 
 
-export { CollisionChecker };
+class CollisionSolver {
+    public container: Container;
+    public dampFactor: number;
+
+    constructor(container: Container, dampFactor: number) {
+        this.container = container;
+        this.dampFactor = dampFactor;
+    }
+
+    public solve(result: CollisionResult){
+        if (!result.any()) {
+            return;
+        }
+        result.debug();
+        for (const point of result.left) {
+            point.x = Math.max(point.x, this.container.leftExtreme);
+            point.velocity.x = point.velocity.multiply(-this.dampFactor).x;
+        }
+        for (const point of result.right) {
+            point.x = Math.min(point.x, this.container.rightExtreme);
+            point.velocity.x = point.velocity.multiply(-this.dampFactor).x;
+        }
+        for (const point of result.top) {
+            point.y = Math.max(point.y, this.container.topExtreme);
+            point.velocity.y = point.velocity.multiply(-this.dampFactor).y;
+        }
+        for (const point of result.bottom) {
+            point.y = Math.min(point.y, this.container.bottomExtreme);
+            if (Math.abs(point.velocity.y) < 0.01) {
+                point.velocity.y = new Vector2(0, 0).y;
+            } else {
+                point.velocity.y = point.velocity.multiply(-this.dampFactor).y;
+            }
+        }
+    }
+}
+
+export { CollisionChecker, CollisionSolver };

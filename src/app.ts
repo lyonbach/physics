@@ -3,7 +3,7 @@ import Hud from './hud.js';
 import { Vector2 } from './types.js';
 import { Square, Triangle } from './object.js';
 import { EarthEnvironment, Environment, MoonEnvironment } from './environment.js';
-import { CollisionChecker } from './collision.js';
+import { CollisionChecker, CollisionSolver } from './collision.js';
 
 class App {
     private previousTime: number | null;
@@ -14,6 +14,7 @@ class App {
     private screenWidth!: number;
     private screenHeight!: number;
     private collisionChecker: CollisionChecker;
+    private collisionSolver: CollisionSolver;
 
     private isMouseDown: boolean = false;
     private mousePosition: Vector2 | null = null;
@@ -28,6 +29,7 @@ class App {
 
         this.container = new Container(new Vector2(0, 0), this.screenWidth, this.screenHeight);
         this.collisionChecker = new CollisionChecker(this.container);
+        this.collisionSolver = new CollisionSolver(this.container, 0.8);
 
         const position = new Vector2(this.screenWidth / 2, this.screenHeight / 2);
         var triangle = new Triangle(position, 10, 10000, 20, 100);
@@ -70,7 +72,7 @@ class App {
         }
 
         const deltaTime = Math.min((timestamp - this.previousTime) / 1000, 0.05);
-        // Accumulate physics time
+        // Accumulate physics time and update physics in fixed time steps
         this.physicsAccumulator += deltaTime;
         while (this.physicsAccumulator >= this.physicsDt) {
 
@@ -78,30 +80,7 @@ class App {
             for (const obj of this.container.objects) {
                 this.environment.influence(obj);
                 const result = this.collisionChecker.checkCollisionWithContainer(this.container, obj);
-                if (result.any()) {
-                    result.debug();
-                    const dampFactor = 0.8;
-                    for (const point of result.left) {
-                        point.x = Math.max(point.x, this.container.leftExtreme);
-                        point.velocity.x = point.velocity.multiply(-dampFactor).x;
-                    }
-                    for (const point of result.right) {
-                        point.x = Math.min(point.x, this.container.rightExtreme);
-                        point.velocity.x = point.velocity.multiply(-dampFactor).x;
-                    }
-                    for (const point of result.top) {
-                        point.y = Math.max(point.y, this.container.topExtreme);
-                        point.velocity.y = point.velocity.multiply(-dampFactor).y;
-                    }
-                    for (const point of result.bottom) {
-                        point.y = Math.min(point.y, this.container.bottomExtreme);
-                        if (Math.abs(point.velocity.y) < 0.01) {
-                            point.velocity.y = new Vector2(0, 0).y;
-                        } else {
-                            point.velocity.y = point.velocity.multiply(-dampFactor).y;
-                        }
-                    }
-                }
+                this.collisionSolver.solve(result);
             }
             this.physicsAccumulator -= this.physicsDt;
         }
