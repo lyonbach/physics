@@ -30,11 +30,12 @@ class App {
         this.collisionChecker = new CollisionChecker(this.container);
 
         const position = new Vector2(this.screenWidth / 2, this.screenHeight / 2);
-        var object = new Triangle(position, 1, 10000, 10, 100);
-        // var object = new Square(position, 1, 500, 8, 100);
-        this.container.objects.push(object);
+        var triangle = new Triangle(position, 10, 10000, 20, 100);
+        var square = new Square(position, 10, 5000, 20, 100);
+        this.container.objects.push(triangle);
+        this.container.objects.push(square);
 
-        this.environment = new EarthEnvironment();
+        this.environment = new MoonEnvironment();
         this.hud = new Hud(this.context, this.container);
 
         window.addEventListener("resize", this.resizeCanvas.bind(this));
@@ -129,6 +130,7 @@ class App {
         let forceApplied = new Vector2(0, 0);
         const multiplier = 3000;
         const firstObject = this.container.objects[0];
+        const poi = firstObject.points[0];
         if (event.key === "a" || event.key === "A") {
             forceApplied = new Vector2(-multiplier, 0);
             if (this.container.objects.length > 0) {
@@ -147,12 +149,12 @@ class App {
             }
         } else if (event.key === "x" || event.key === "X") {
             forceApplied = new Vector2(0, 0);
-            const currentForce = firstObject.points[1].force;
-            firstObject.points[1].applyForce(currentForce.multiply(-1));
+            const currentForce = poi.force;
+            poi.applyForce(currentForce.multiply(-1));
         }
         
         if ((forceApplied.x !== 0 || forceApplied.y !== 0) && this.container.objects.length > 0) {
-            firstObject.points[1].applyForce(forceApplied);
+            poi.applyForce(forceApplied);
         }
     }
 
