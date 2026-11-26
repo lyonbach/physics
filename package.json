@@ -5,7 +5,7 @@
     "build": "tsc",
     "watch": "tsc --watch",
     "typecheck": "tsc --noEmit",
-    "start": "http-server ."
+    "serve": "http-server ."
   },
   "devDependencies": {
     "typescript": "^7.0.2"

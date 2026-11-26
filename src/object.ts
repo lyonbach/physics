@@ -49,15 +49,7 @@ class PhysicsObject {
     }
 
     public draw(context: CanvasRenderingContext2D) {
-
-        for (const edge of this.edges) {
-            edge.draw(context);
-        }
-
-        for (const point of this.points) {
-            point.draw(context);
-        }
-
+        
         // Draw triangles formed by points connected by edges
         for (let i = 0; i < this.points.length; i++) {
             for (let j = i + 1; j < this.points.length; j++) {
@@ -65,7 +57,7 @@ class PhysicsObject {
                     const p1 = this.points[i].position();
                     const p2 = this.points[j].position();
                     const p3 = this.points[k].position();
-                    context.fillStyle = "rgba(255, 0, 0, 0.1)";
+                    context.fillStyle = "rgba(120, 160, 0, .7)";
                     context.beginPath();
                     context.moveTo(p1.x, p1.y);
                     context.lineTo(p2.x, p2.y);
@@ -75,6 +67,15 @@ class PhysicsObject {
                 }
             }
         }
+
+        for (const edge of this.edges) {
+            edge.draw(context);
+        }
+
+        for (const point of this.points) {
+            point.draw(context);
+        }
+
 
     }
 
